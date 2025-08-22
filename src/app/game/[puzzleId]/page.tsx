@@ -1,2 +1,18 @@
-// This file is no longer used and has been replaced by the single-page game logic in /src/app/game/page.tsx
-// This is to prevent routing errors and simplify the application.
+
+"use client";
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+// This page is a redirect to the main game page to maintain a single-page architecture.
+export default function PuzzleRedirect() {
+    const router = useRouter();
+    useEffect(() => {
+        router.replace('/game');
+    }, [router]);
+
+    return (
+        <div className="flex flex-col min-h-screen items-center justify-center">
+            <p className="text-accent">Redirecting to game...</p>
+        </div>
+    );
+}
