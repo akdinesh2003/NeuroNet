@@ -48,21 +48,32 @@ const adaptiveHintPrompt = ai.definePrompt({
   name: 'adaptiveHintPrompt',
   input: {schema: AdaptiveHintInputSchema},
   output: {schema: AdaptiveHintOutputSchema},
-  prompt: `You are an expert puzzle master, skilled at providing helpful hints without giving away the solution.
-
-A player is currently stuck on the puzzle named "{{puzzleName}}".
-
-Here is a description of the player's progress so far: {{playerProgress}}
-
-Here is the current state of the puzzle: {{puzzleState}}
-
-Provide a single, concise hint that guides the player towards the solution without revealing it directly. The hint should be actionable and relevant to the player's current situation. Focus on suggesting a next step or a new perspective that the player may not have considered.
-
-Your response MUST be a JSON object that strictly adheres to the following schema, and nothing else:
-{
-  "hint": "Your generated hint here."
-}
-`,
+  prompt: `
+    You are a puzzle master providing a hint for this puzzle: {{puzzleName}}.
+    Player's progress: {{playerProgress}}.
+    Current puzzle state: {{puzzleState}}.
+    Give a short, cryptic hint to guide the player. Do not solve it for them.
+  `,
+  config: {
+    safetySettings: [
+      {
+        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HATE_SPEECH',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_HARASSMENT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+      {
+        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+        threshold: 'BLOCK_ONLY_HIGH',
+      },
+    ],
+  },
 });
 
 const adaptiveHintFlow = ai.defineFlow(
