@@ -13,14 +13,12 @@ type LevelState = {
 
 type GameState = {
   levels: LevelState[];
-  isLoaded: boolean;
 };
 
 type GameActions = {
   unlockLevel: (id: string) => void;
   completeLevel: (id: string) => void;
   startNewGame: () => void;
-  loadInitialState: () => void;
 };
 
 const getInitialLevels = (): LevelState[] => {
@@ -34,14 +32,8 @@ const getInitialLevels = (): LevelState[] => {
 
 export const useGameStore = create<GameState & GameActions>()(
   persist(
-    (set, get) => ({
-      levels: [],
-      isLoaded: false,
-      loadInitialState: () => {
-        if (!get().isLoaded) {
-          set({ levels: getInitialLevels(), isLoaded: true });
-        }
-      },
+    (set) => ({
+      levels: getInitialLevels(),
       startNewGame: () => set({ levels: getInitialLevels() }),
       unlockLevel: (id) =>
         set((state) => {
@@ -71,11 +63,6 @@ export const useGameStore = create<GameState & GameActions>()(
     {
       name: 'crypticcanvas-storage',
       storage: createJSONStorage(() => localStorage),
-      onRehydrateStorage: () => (state) => {
-          if (state) {
-            state.isLoaded = true;
-          }
-      }
     }
   )
 );

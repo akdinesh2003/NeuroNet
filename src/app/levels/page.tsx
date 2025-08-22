@@ -9,13 +9,17 @@ import { useHasMounted } from "@/hooks/use-has-mounted";
 
 export default function LevelsPage() {
   const hasMounted = useHasMounted();
-  const { levels, loadInitialState } = useGameStore();
+  const { levels, startNewGame } = useGameStore();
 
   useEffect(() => {
-    loadInitialState();
-  }, [loadInitialState]);
+    // This effect ensures that if the stored state is empty for some reason,
+    // we re-initialize it. This can happen on the very first load.
+    if (hasMounted && levels.length === 0) {
+        startNewGame();
+    }
+  }, [hasMounted, levels, startNewGame]);
   
-  if (!hasMounted || levels.length === 0) {
+  if (!hasMounted) {
     return (
       <div className="flex flex-col min-h-screen">
         <GameHeader />
