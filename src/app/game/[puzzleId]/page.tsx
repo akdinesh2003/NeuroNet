@@ -24,10 +24,11 @@ export default function PuzzlePage() {
 
   useEffect(() => {
     // If the page has mounted but the level is still locked, redirect.
+    // This runs AFTER the client-side state is guaranteed to be loaded.
     if (hasMounted && (!levelState || levelState.status === 'locked')) {
       router.replace('/levels');
     }
-  }, [hasMounted, levelState, router, puzzleId]);
+  }, [hasMounted, levelState, router]);
 
   if (!puzzle) {
     // If puzzle ID is invalid from the start
@@ -35,6 +36,7 @@ export default function PuzzlePage() {
   }
 
   // Show a loading state until the component has mounted and we have valid state.
+  // This is the key change: we wait for hydration AND a valid level state before proceeding.
   if (!hasMounted || !levelState || levelState.status === 'locked') {
     return (
        <div className="flex flex-col min-h-screen">
