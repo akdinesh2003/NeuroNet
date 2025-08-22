@@ -21,24 +21,37 @@ export default function PuzzlePage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Wait until both puzzleId and the game state (levels) are available
     if (puzzleId && levels.length > 0) {
       const foundPuzzle = puzzles.find((p) => p.id === puzzleId);
-      if (foundPuzzle) {
-        setPuzzle(foundPuzzle);
-        const status = levels.find(l => l.id === puzzleId)?.status;
-        setLevelStatus(status);
-        if (status === 'locked') {
-          router.replace('/levels');
-        } else {
-          setIsLoading(false);
-        }
+      
+      if (!foundPuzzle) {
+        // If puzzle ID is invalid, redirect to not found
+        return notFound();
+      }
+      
+      const levelInfo = levels.find(l => l.id === puzzleId);
+      
+      if (!levelInfo) {
+        // This can happen if game state is somehow out of sync.
+        // Let's treat it as loading until state is consistent.
+        return; 
+      }
+
+      setPuzzle(foundPuzzle);
+      setLevelStatus(levelInfo.status);
+
+      // If the level is locked, redirect the user away.
+      if (levelInfo.status === 'locked') {
+        router.replace('/levels');
       } else {
-        notFound();
+        // Otherwise, we are good to show the puzzle.
+        setIsLoading(false);
       }
     }
   }, [puzzleId, levels, router]);
 
-  if (isLoading || levelStatus === 'locked') {
+  if (isLoading) {
     return (
        <div className="flex flex-col min-h-screen">
         <GameHeader />
@@ -53,7 +66,8 @@ export default function PuzzlePage() {
   }
   
   if (!puzzle) {
-    // This will be handled by the notFound() in useEffect, but as a fallback
+    // This state should ideally not be reached if logic above is correct,
+    // but acts as a fallback to prevent crashing.
     return notFound();
   }
 
