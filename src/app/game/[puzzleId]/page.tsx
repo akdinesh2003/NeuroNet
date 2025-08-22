@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { GameHeader } from "@/components/neuronet/GameHeader";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import { useHasMounted } from "@/hooks/use-has-mounted";
 
 export default function PuzzlePage() {
   const router = useRouter();
@@ -17,41 +18,32 @@ export default function PuzzlePage() {
   
   const { levels } = useGameStore();
   const [puzzle, setPuzzle] = useState<(typeof puzzles)[0] | null>(null);
-  const [levelStatus, setLevelStatus] = useState<string | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
+  const hasMounted = useHasMounted();
 
   useEffect(() => {
-    // Wait until both puzzleId and the game state (levels) are available
-    if (puzzleId && levels.length > 0) {
+    // Wait until the component has mounted and both puzzleId/levels are available
+    if (hasMounted && puzzleId && levels.length > 0) {
       const foundPuzzle = puzzles.find((p) => p.id === puzzleId);
       
       if (!foundPuzzle) {
-        // If puzzle ID is invalid, redirect to not found
         return notFound();
       }
       
       const levelInfo = levels.find(l => l.id === puzzleId);
       
-      if (!levelInfo) {
-        // This can happen if game state is somehow out of sync.
-        // Let's treat it as loading until state is consistent.
-        return; 
+      // If the level is locked, redirect away. This is the critical check.
+      if (!levelInfo || levelInfo.status === 'locked') {
+        router.replace('/levels');
+        return; // Stop further execution
       }
 
       setPuzzle(foundPuzzle);
-      setLevelStatus(levelInfo.status);
-
-      // If the level is locked, redirect the user away.
-      if (levelInfo.status === 'locked') {
-        router.replace('/levels');
-      } else {
-        // Otherwise, we are good to show the puzzle.
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
-  }, [puzzleId, levels, router]);
+  }, [puzzleId, levels, router, hasMounted]);
 
-  if (isLoading) {
+  if (!hasMounted || isLoading) {
     return (
        <div className="flex flex-col min-h-screen">
         <GameHeader />
@@ -66,8 +58,7 @@ export default function PuzzlePage() {
   }
   
   if (!puzzle) {
-    // This state should ideally not be reached if logic above is correct,
-    // but acts as a fallback to prevent crashing.
+    // This state should now correctly lead to a 404 if puzzle ID is truly invalid
     return notFound();
   }
 
