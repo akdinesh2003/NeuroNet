@@ -3,7 +3,6 @@
 
 import { useState } from 'react';
 import type { Puzzle } from '@/lib/puzzles';
-import { useGameStore } from '@/store/game-store';
 import { decryptAES } from '@/lib/crypto';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,21 +10,22 @@ import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CheckCircle, Loader2, XCircle, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
 
-export function PuzzleDisplay({ puzzle }: { puzzle: Puzzle }) {
+interface PuzzleDisplayProps {
+  puzzle: Puzzle;
+  onComplete: (puzzleId: string) => void;
+}
+
+export function PuzzleDisplay({ puzzle, onComplete }: PuzzleDisplayProps) {
   const [userInput, setUserInput] = useState('');
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const { completeLevel } = useGameStore();
   const { toast } = useToast();
-  const router = useRouter();
 
   const handleSolve = async () => {
     setIsLoading(true);
     let success = false;
-    let decryptedMessage = '';
-
+    
     try {
       if (puzzle.puzzleType === 'pattern') {
         success = userInput.toLowerCase().trim() === puzzle.solution.toLowerCase().trim();
@@ -33,7 +33,6 @@ export function PuzzleDisplay({ puzzle }: { puzzle: Puzzle }) {
         const decrypted = await decryptAES(puzzle.encryptedContent, userInput.trim());
         if (decrypted) {
           success = true;
-          decryptedMessage = decrypted;
         }
       }
     } catch (e) {
@@ -44,13 +43,12 @@ export function PuzzleDisplay({ puzzle }: { puzzle: Puzzle }) {
     setIsLoading(false);
 
     if (success) {
-      completeLevel(puzzle.id);
       toast({
         title: "Node Restored!",
         description: puzzle.successMessage,
         variant: 'default',
       });
-      setTimeout(() => router.push('/levels'), 2000);
+      setTimeout(() => onComplete(puzzle.id), 1500);
     }
   };
 

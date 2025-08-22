@@ -1,52 +1,18 @@
 
 "use client";
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
-import { useEffect } from "react";
-import { GameHeader } from "@/components/neuronet/GameHeader";
-import { LevelCard } from "@/components/neuronet/LevelCard";
-import { puzzles } from "@/lib/puzzles";
-import { useGameStore } from "@/store/game-store";
-import { useHasMounted } from "@/hooks/use-has-mounted";
+// This page is a redirect to the main game page to maintain a single-page architecture.
+export default function LevelsRedirect() {
+    const router = useRouter();
+    useEffect(() => {
+        router.replace('/game');
+    }, [router]);
 
-export default function LevelsPage() {
-  const hasMounted = useHasMounted();
-  const { levels, startNewGame } = useGameStore();
-
-  useEffect(() => {
-    if (hasMounted && levels.length === 0) {
-        startNewGame();
-    }
-  }, [hasMounted, levels, startNewGame]);
-  
-  if (!hasMounted) {
     return (
-      <div className="flex flex-col min-h-screen">
-        <GameHeader />
-        <main className="flex-grow container mx-auto p-4 md:p-8">
-            <h1 className="text-4xl font-bold font-headline mb-8 glitch" data-text="Scanning Memory Map...">Scanning Memory Map...</h1>
-        </main>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col min-h-screen">
-      <GameHeader />
-      <main className="flex-grow container mx-auto p-4 md:p-8">
-        <h1 className="text-4xl font-bold font-headline mb-8 glitch" data-text="Memory Map">Memory Map</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {puzzles.map((puzzle) => {
-            const levelState = levels.find((l) => l.id === puzzle.id);
-            return (
-              <LevelCard
-                key={puzzle.id}
-                puzzle={puzzle}
-                status={levelState?.status || 'locked'}
-              />
-            );
-          })}
+        <div className="flex flex-col min-h-screen items-center justify-center">
+            <p className="text-accent">Redirecting to game...</p>
         </div>
-      </main>
-    </div>
-  );
+    );
 }

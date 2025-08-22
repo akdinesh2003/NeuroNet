@@ -1,52 +1,91 @@
 
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Play, Repeat, Swords } from "lucide-react";
-import Link from "next/link";
+import { useState } from "react";
 import { GameHeader } from "@/components/neuronet/GameHeader";
-import { useGameStore } from "@/store/game-store";
+import { LevelCard } from "@/components/neuronet/LevelCard";
+import { PuzzleDisplay } from "@/components/neuronet/PuzzleDisplay";
+import { puzzles, Puzzle } from "@/lib/puzzles";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 
-export default function GameHub() {
-  const { startNewGame } = useGameStore();
+export type LevelStatus = 'locked' | 'unlocked' | 'completed';
 
-  const handleNewGame = () => {
-    if (confirm("Are you sure you want to start a new game? Your current progress will be lost.")) {
-      startNewGame();
+type LevelState = {
+  id: string;
+  status: LevelStatus;
+};
+
+const getInitialLevels = (): LevelState[] => {
+  return puzzles.map((puzzle, index) => ({
+    id: puzzle.id,
+    status: index === 0 ? 'unlocked' : 'locked',
+  }));
+};
+
+export default function GamePage() {
+  const [levels, setLevels] = useState<LevelState[]>(getInitialLevels());
+  const [selectedPuzzle, setSelectedPuzzle] = useState<Puzzle | null>(null);
+
+  const handleLevelSelect = (puzzle: Puzzle) => {
+    const levelState = levels.find((l) => l.id === puzzle.id);
+    if (levelState?.status !== 'locked') {
+      setSelectedPuzzle(puzzle);
     }
   };
+
+  const handlePuzzleComplete = (puzzleId: string) => {
+    const currentLevelIndex = levels.findIndex((level) => level.id === puzzleId);
+    const newLevels = [...levels];
+    
+    if (currentLevelIndex !== -1) {
+      newLevels[currentLevelIndex].status = 'completed';
+      const nextLevelIndex = currentLevelIndex + 1;
+      if (nextLevelIndex < newLevels.length) {
+        newLevels[nextLevelIndex].status = 'unlocked';
+      }
+      setLevels(newLevels);
+    }
+    
+    setSelectedPuzzle(null); // Go back to level selection
+  };
+
+  const handleBackToLevels = () => {
+    setSelectedPuzzle(null);
+  };
+
+  if (selectedPuzzle) {
+    return (
+      <div className="flex flex-col min-h-screen">
+        <GameHeader />
+        <main className="flex-grow container mx-auto p-4 md:p-8 relative">
+          <Button variant="ghost" onClick={handleBackToLevels} className="absolute top-4 left-4 md:top-8 md:left-8">
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Memory Map
+          </Button>
+          <PuzzleDisplay puzzle={selectedPuzzle} onComplete={handlePuzzleComplete} />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
       <GameHeader />
-      <main className="flex-grow flex items-center justify-center p-4">
-        <Card className="w-full max-w-md memory-card">
-          <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-headline text-primary-foreground glitch" data-text="System Mainframe">System Mainframe</CardTitle>
-            <CardDescription className="text-accent">Restore the fragmented consciousness.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Button className="w-full" size="lg" asChild>
-              <Link href="/levels">
-                <Play className="mr-2 h-5 w-5" /> Continue Restoration
-              </Link>
-            </Button>
-             <Button className="w-full" size="lg" variant="secondary" asChild>
-              <Link href="/levels">
-                <Swords className="mr-2 h-5 w-5" /> Memory Map
-              </Link>
-            </Button>
-            <Button className="w-full" size="lg" variant="secondary" asChild>
-              <Link href="/lore">
-                <BookOpen className="mr-2 h-5 w-5" /> Read Core Logs
-              </Link>
-            </Button>
-            <Button className="w-full" size="lg" variant="outline" onClick={handleNewGame}>
-              <Repeat className="mr-2 h-5 w-5" /> Wipe System
-            </Button>
-          </CardContent>
-        </Card>
+      <main className="flex-grow container mx-auto p-4 md:p-8">
+        <h1 className="text-4xl font-bold font-headline mb-8 glitch" data-text="Memory Map">Memory Map</h1>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {puzzles.map((puzzle) => {
+            const levelState = levels.find((l) => l.id === puzzle.id);
+            return (
+              <div key={puzzle.id} onClick={() => handleLevelSelect(puzzle)}>
+                <LevelCard
+                  puzzle={puzzle}
+                  status={levelState?.status || 'locked'}
+                />
+              </div>
+            );
+          })}
+        </div>
       </main>
     </div>
   );

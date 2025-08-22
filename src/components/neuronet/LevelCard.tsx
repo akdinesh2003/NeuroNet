@@ -1,11 +1,10 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lock, Unlock, CheckCircle, BrainCircuit } from "lucide-react";
+import { Lock, CheckCircle, BrainCircuit } from "lucide-react";
 import type { Puzzle } from "@/lib/puzzles";
-import type { LevelStatus } from "@/store/game-store";
+import type { LevelStatus } from "@/app/game/page";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 
 interface LevelCardProps {
   puzzle: Puzzle;
@@ -22,13 +21,13 @@ const statusMap = {
   unlocked: {
     icon: <BrainCircuit className="h-6 w-6 text-accent animate-pulse" />,
     badge: <Badge className="bg-accent text-accent-foreground">UNLOCKED</Badge>,
-    classes: "memory-card hover:border-accent/80 hover:shadow-accent/40",
+    classes: "memory-card hover:border-accent/80 hover:shadow-accent/40 cursor-pointer",
     titleClass: "text-accent"
   },
   completed: {
     icon: <CheckCircle className="h-6 w-6 text-primary" />,
     badge: <Badge className="bg-primary/80 text-primary-foreground">RESTORED</Badge>,
-    classes: "border-primary/30 bg-primary/10",
+    classes: "border-primary/30 bg-primary/10 cursor-pointer",
     titleClass: "text-primary"
   },
 };
@@ -36,7 +35,7 @@ const statusMap = {
 export function LevelCard({ puzzle, status }: LevelCardProps) {
   const { icon, badge, classes, titleClass } = statusMap[status];
 
-  const CardContent = () => (
+  return (
     <Card className={cn("flex flex-col justify-between h-full", classes)}>
       <CardHeader>
         <div className="flex justify-between items-start">
@@ -49,15 +48,5 @@ export function LevelCard({ puzzle, status }: LevelCardProps) {
         {badge}
       </CardFooter>
     </Card>
-  );
-
-  if (status === 'locked') {
-    return <CardContent />;
-  }
-
-  return (
-    <Link href={`/game/${puzzle.id}`} className="block h-full">
-      <CardContent />
-    </Link>
   );
 }
