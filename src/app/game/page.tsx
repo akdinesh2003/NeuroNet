@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useGameStore } from "@/store/game-store";
-import { Play, Repeat, Swords } from "lucide-react";
+import { Play, Repeat, Swords, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { GameHeader } from "@/components/game/GameHeader";
 
@@ -34,6 +34,11 @@ export default function GameHub() {
             <Button className="w-full" size="lg" variant="secondary" asChild>
               <Link href="/levels">
                 <Swords className="mr-2 h-5 w-5" /> Select Level
+              </Link>
+            </Button>
+            <Button className="w-full" size="lg" variant="secondary" asChild>
+              <Link href="/lore">
+                <BookOpen className="mr-2 h-5 w-5" /> Game Lore
               </Link>
             </Button>
             <Button className="w-full" size="lg" variant="outline" onClick={handleNewGame}>

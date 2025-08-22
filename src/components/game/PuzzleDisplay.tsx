@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Puzzle } from '@/lib/puzzles';
 import { useGameStore } from '@/store/game-store';
 import { decryptAES } from '@/lib/crypto';
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { CheckCircle, Lightbulb, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle, Lightbulb, Loader2, XCircle, Timer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
@@ -22,10 +22,24 @@ export function PuzzleDisplay({ puzzle }: { puzzle: Puzzle }) {
   const [isLoading, setIsLoading] = useState(false);
   const [hint, setHint] = useState<string>('');
   const [isHintLoading, setIsHintLoading] = useState(false);
+  const [time, setTime] = useState(0);
   const { completeLevel } = useGameStore();
   const { toast } = useToast();
   const router = useRouter();
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTime(prevTime => prevTime + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+  
   const decryptedContent = useMemo(() => {
     if (puzzle.puzzleType === 'caesar_cipher') {
       const shift = 3; // From puzzle prompt
@@ -83,7 +97,12 @@ export function PuzzleDisplay({ puzzle }: { puzzle: Puzzle }) {
     <div className="container mx-auto p-4 md:p-8 flex items-center justify-center">
       <Card className="w-full max-w-2xl bg-card/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="text-3xl font-headline">{puzzle.name}</CardTitle>
+          <div className="flex justify-between items-center">
+            <CardTitle className="text-3xl font-headline">{puzzle.name}</CardTitle>
+            <div className="flex items-center text-lg font-mono bg-primary/10 text-primary-foreground p-2 rounded-md">
+                <Timer className="mr-2" /> {formatTime(time)}
+            </div>
+          </div>
           <CardDescription>{puzzle.description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

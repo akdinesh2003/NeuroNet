@@ -5,9 +5,9 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-8 bg-gradient-to-b from-background to-slate-950">
+    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-8">
       <div className="text-center space-y-6 max-w-4xl mx-auto">
-        <h1 className="text-5xl sm:text-7xl font-bold font-headline tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-primary-foreground via-slate-300 to-accent-foreground">
+        <h1 className="text-5xl sm:text-7xl font-bold font-headline tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-primary-foreground via-slate-300 to-accent">
           CrypticCanvas
         </h1>
         <p className="text-xl sm:text-2xl text-muted-foreground italic">
