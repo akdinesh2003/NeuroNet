@@ -5,10 +5,10 @@ import { PuzzleDisplay } from "@/components/neuronet/PuzzleDisplay";
 import { puzzles } from "@/lib/puzzles";
 import { notFound, useRouter, useParams } from 'next/navigation';
 import { useGameStore } from "@/store/game-store";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { GameHeader } from "@/components/neuronet/GameHeader";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 export default function PuzzlePage() {
   const router = useRouter();
@@ -16,28 +16,45 @@ export default function PuzzlePage() {
   const puzzleId = Array.isArray(params.puzzleId) ? params.puzzleId[0] : params.puzzleId;
   
   const { levels } = useGameStore();
-  const puzzle = puzzles.find((p) => p.id === puzzleId);
-  const levelStatus = levels.find(l => l.id === puzzleId)?.status;
+  const [puzzle, setPuzzle] = useState<(typeof puzzles)[0] | null>(null);
+  const [levelStatus, setLevelStatus] = useState<string | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (levelStatus === 'locked') {
-      router.replace('/levels');
+    if (puzzleId && levels.length > 0) {
+      const foundPuzzle = puzzles.find((p) => p.id === puzzleId);
+      if (foundPuzzle) {
+        setPuzzle(foundPuzzle);
+        const status = levels.find(l => l.id === puzzleId)?.status;
+        setLevelStatus(status);
+        if (status === 'locked') {
+          router.replace('/levels');
+        } else {
+          setIsLoading(false);
+        }
+      } else {
+        notFound();
+      }
     }
-  }, [levelStatus, router]);
+  }, [puzzleId, levels, router]);
 
-  if (!puzzle) {
-    notFound();
-  }
-
-  if (levelStatus === 'locked') {
+  if (isLoading || levelStatus === 'locked') {
     return (
        <div className="flex flex-col min-h-screen">
         <GameHeader />
         <main className="flex-grow flex items-center justify-center p-4">
-            <p>Accessing memory node... Redirecting...</p>
+            <div className="flex items-center space-x-2 text-accent">
+                <Loader2 className="h-6 w-6 animate-spin" />
+                <p>Accessing memory node...</p>
+            </div>
         </main>
       </div>
     );
+  }
+  
+  if (!puzzle) {
+    // This will be handled by the notFound() in useEffect, but as a fallback
+    return notFound();
   }
 
   return (
