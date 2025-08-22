@@ -3,24 +3,21 @@
 
 import { PuzzleDisplay } from "@/components/neuronet/PuzzleDisplay";
 import { puzzles } from "@/lib/puzzles";
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import { useGameStore } from "@/store/game-store";
 import { useEffect } from "react";
 import { GameHeader } from "@/components/neuronet/GameHeader";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
-type PuzzlePageProps = {
-  params: {
-    puzzleId: string;
-  };
-};
-
-export default function PuzzlePage({ params }: PuzzlePageProps) {
+export default function PuzzlePage() {
   const router = useRouter();
+  const params = useParams();
+  const puzzleId = Array.isArray(params.puzzleId) ? params.puzzleId[0] : params.puzzleId;
+  
   const { levels } = useGameStore();
-  const puzzle = puzzles.find((p) => p.id === params.puzzleId);
-  const levelStatus = levels.find(l => l.id === params.puzzleId)?.status;
+  const puzzle = puzzles.find((p) => p.id === puzzleId);
+  const levelStatus = levels.find(l => l.id === puzzleId)?.status;
 
   useEffect(() => {
     if (levelStatus === 'locked') {
