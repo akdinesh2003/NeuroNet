@@ -56,4 +56,4 @@ The goal of NeuroNet is to restore the AI's shattered consciousness by solving a
 
 ## ✍️ Author
 
-*   **[Your Name Here]** - [Your Link Here (e.g., GitHub, Portfolio, LinkedIn)]
+*   **AK DINESH** - https://github.com/akdinesh2003
