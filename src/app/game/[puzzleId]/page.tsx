@@ -9,41 +9,27 @@ import { useEffect, useState } from "react";
 import { GameHeader } from "@/components/neuronet/GameHeader";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { useHasMounted } from "@/hooks/use-has-mounted";
+import { useChallengeGuard } from "@/hooks/use-challenge-guard";
 
 export default function PuzzlePage() {
   const router = useRouter();
   const params = useParams();
   const puzzleId = Array.isArray(params.puzzleId) ? params.puzzleId[0] : params.puzzleId;
   
-  const { levels } = useGameStore();
-  const [puzzle, setPuzzle] = useState<(typeof puzzles)[0] | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const hasMounted = useHasMounted();
+  const { isLoading, isAllowed } = useChallengeGuard(puzzleId);
+
+  const puzzle = puzzles.find((p) => p.id === puzzleId);
 
   useEffect(() => {
-    // Wait until the component has mounted and both puzzleId/levels are available
-    if (hasMounted && puzzleId && levels.length > 0) {
-      const foundPuzzle = puzzles.find((p) => p.id === puzzleId);
-      
-      if (!foundPuzzle) {
-        return notFound();
-      }
-      
-      const levelInfo = levels.find(l => l.id === puzzleId);
-      
-      // If the level is locked, redirect away. This is the critical check.
-      if (!levelInfo || levelInfo.status === 'locked') {
-        router.replace('/levels');
-        return; // Stop further execution
-      }
-
-      setPuzzle(foundPuzzle);
-      setIsLoading(false);
+    // Once loading is complete, if the user is not allowed, redirect them.
+    if (!isLoading && !isAllowed) {
+      router.replace('/levels');
     }
-  }, [puzzleId, levels, router, hasMounted]);
-
-  if (!hasMounted || isLoading) {
+  }, [isLoading, isAllowed, router]);
+  
+  // If we're loading or the puzzle ID is invalid, show a loading screen.
+  // The guard will handle redirection if access is denied.
+  if (isLoading || !puzzle) {
     return (
        <div className="flex flex-col min-h-screen">
         <GameHeader />
@@ -57,20 +43,21 @@ export default function PuzzlePage() {
     );
   }
   
-  if (!puzzle) {
-    // This state should now correctly lead to a 404 if puzzle ID is truly invalid
-    return notFound();
+  // If the user is allowed, show the puzzle.
+  if (isAllowed) {
+    return (
+      <div className="flex flex-col min-h-screen">
+        <GameHeader />
+        <main className="flex-grow container mx-auto p-4 md:p-8 relative">
+          <Button variant="ghost" onClick={() => router.push('/levels')} className="absolute top-4 left-4 md:top-8 md:left-8">
+              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Memory Map
+          </Button>
+          <PuzzleDisplay puzzle={puzzle} />
+        </main>
+      </div>
+    );
   }
 
-  return (
-    <div className="flex flex-col min-h-screen">
-      <GameHeader />
-      <main className="flex-grow container mx-auto p-4 md:p-8 relative">
-        <Button variant="ghost" onClick={() => router.push('/levels')} className="absolute top-4 left-4 md:top-8 md:left-8">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Memory Map
-        </Button>
-        <PuzzleDisplay puzzle={puzzle} />
-      </main>
-    </div>
-  );
+  // Fallback, should be covered by the loading state.
+  return null;
 }
