@@ -1,4 +1,2 @@
-import { config } from 'dotenv';
-config();
 
-import '@/ai/flows/adaptive-hint-tool.ts';
+// This file is intentionally left blank as the NeuroNet game does not use Genkit flows.

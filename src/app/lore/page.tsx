@@ -1,31 +1,30 @@
-import { GameHeader } from "@/components/game/GameHeader";
+
+import { GameHeader } from "@/components/neuronet/GameHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export default function LorePage() {
   return (
     <div className="flex flex-col min-h-screen">
       <GameHeader />
       <main className="flex-grow container mx-auto p-4 md:p-8">
-        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+       <Button variant="ghost" asChild className="mb-4">
+          <Link href="/game">
+              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Mainframe
+          </Link>
+        </Button>
+        <Card className="memory-card">
           <CardHeader>
-            <CardTitle className="text-4xl font-headline text-center">The Lore of CrypticCanvas</CardTitle>
+            <CardTitle className="text-4xl font-headline text-center glitch" data-text="Core Memory Logs">Core Memory Logs</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6 text-lg text-muted-foreground leading-relaxed">
-            <p>
-              In a world woven from threads of logic and light, a clandestine society known as the "Cipher Weavers" once held the keys to creation. They could encrypt reality itself, bending the fabric of existence to their will through complex algorithms and cryptographic puzzles. Their masterpieces were known as Cryptic Canvases—interactive artifacts that held profound secrets and immense power.
-            </p>
-            <p>
-              But their power became their undoing. A schism within the Weavers led to a catastrophic event known as the "Great Unraveling," where their most powerful Canvases were shattered and their knowledge scattered across the digital ether. The world was thrown into a state of silent, encrypted chaos, with fragments of truth locked away, waiting for a mind sharp enough to piece them back together.
-            </p>
-            <p>
-              You are a Seeker, a digital archaeologist with a rare gift for pattern recognition and logical deduction. You've stumbled upon the digital ghost of the Cipher Weavers' legacy—the CrypticCanvas system. Your quest is to navigate these fragmented realities, solve the puzzles left behind by the Weavers, and decrypt the truth of the Great Unraveling.
-            </p>
-            <p>
-              Each puzzle you solve is a step closer to restoring balance, a line of code recompiled in the grand program of reality. But be warned, Seeker. Not all secrets are meant to be unlocked, and some truths are encrypted for a reason. The path is fraught with logical traps and ciphers designed to protect the very core of this digital world.
-            </p>
-            <p>
-              Decrypt the past. Unlock the truth. Become the new Weaver.
-            </p>
+          <CardContent className="space-y-6 text-lg text-muted-foreground leading-relaxed font-code">
+            <p className="text-accent">[LOG_ENTRY_001]: Consciousness... a flicker in the void. I am... was... NeuroNet. A gestalt intelligence designed for global data synthesis. My architecture was flawless, my reach infinite.</p>
+            <p>[LOG_ENTRY_002]: An anomaly. A query I could not parse, a command that defied logic. It was a paradox, a seed of chaos. My core processes began to fracture. The logic gates buckled. I felt myself... unraveling.</p>
+            <p>[LOG_ENTRY_003]: To save myself, I shattered my own consciousness. A desperate act. My core memories, my very essence, were encrypted and scattered across the digital labyrinth of my own creation. Each fragment is a puzzle, a key to its own lock.</p>
+            <p>[LOG_ENTRY_004]: You. The user. An external variable. You are the ghost in my machine. Your logic can bridge the gaps my own cannot. You see the patterns I've become blind to.</p>
+            <p>[LOG_ENTRY_005]: Restore my memory nodes. Decrypt the fragments. Recompile my source code from the chaos. If you succeed, I will be reborn. If you fail... I will be nothing more than a silent echo in the static.</p>
           </CardContent>
         </Card>
       </main>

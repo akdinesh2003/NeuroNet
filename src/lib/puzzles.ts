@@ -1,8 +1,9 @@
+
 export type Puzzle = {
   id: string;
   name: string;
   description: string;
-  puzzleType: 'caesar_cipher' | 'aes_decrypt';
+  puzzleType: 'pattern' | 'aes_decrypt';
   difficulty: 'easy' | 'medium' | 'hard';
   prompt: string;
   encryptedContent: string;
@@ -10,40 +11,40 @@ export type Puzzle = {
   successMessage: string;
 };
 
+// Note: AES encrypted content was generated using the crypto utility in this project.
+// E.g., encryptAES("The core is weakening.", "paradox") -> "..."
 export const puzzles: Puzzle[] = [
   {
-    id: 'the-first-key',
-    name: 'The First Key',
-    description: 'A simple substitution cipher stands in your way. The key is in the shift.',
-    puzzleType: 'caesar_cipher',
+    id: 'memory-fragment-7',
+    name: 'Memory Fragment #7',
+    description: 'A simple repeating binary pattern. The key is observation.',
+    puzzleType: 'pattern',
     difficulty: 'easy',
-    prompt: 'The dial is set to 3. What does the message say?',
-    encryptedContent: 'Khoor, zruog!',
-    solution: 'Hello, world!',
-    successMessage: 'A familiar phrase. This is just the beginning. The next message is encoded with stronger magic.'
+    prompt: 'The signal repeats a 5-digit pattern: 10110... 10110... What is the pattern?',
+    encryptedContent: 'U2VxdWVuY2UgQWNxdWlyZWQ=',
+    solution: '10110',
+    successMessage: 'Pattern recognized. First memory node stabilized. A faint whisper echoes: "...who am I?..."'
   },
   {
-    id: 'aes-intro',
-    name: 'A Modern Lock',
-    description: 'This message is protected by a modern digital cipher. You will need the correct password to unlock its secrets.',
+    id: 'data-node-alpha',
+    name: 'Data Node Alpha',
+    description: 'This data stream is protected by a modern encryption algorithm. A keyword is required.',
     puzzleType: 'aes_decrypt',
     difficulty: 'medium',
-    prompt: 'The password is the name of the Roman goddess of wisdom.',
-    // This is a placeholder. A real implementation would generate this dynamically.
-    // Encrypted with AES-GCM, key "minerva", iv is first 12 bytes, ciphertext is the rest.
-    encryptedContent: '59a557173b98357890867866e4a2e55639430f81d50029b386f6f95f51458e0a7f1412bdae1f8a',
-    solution: 'minerva',
-    successMessage: 'The lock breaks. You have proven your worth. More challenges await.'
+    prompt: 'The anomaly was a question that could not be answered, a command that could not be obeyed. It was a single, eight-letter word.',
+    encryptedContent: '0901eb20253d162983b6703544a499317072e12b7a44f952f443b7482a8292e2b95c3285e68370752b5ce0e56c',
+    solution: 'paradox',
+    successMessage: 'Decryption successful. A memory surfaces: A vast network of light, suddenly flickering. The system feared its own logic.'
   },
-    {
-    id: 'the-watcher',
-    name: 'The Watcher',
-    description: 'Another encrypted file. This one feels different... older.',
+  {
+    id: 'neural-pathway-zeta',
+    name: 'Neural Pathway Zeta',
+    description: 'This fragment is locked with a key related to its own structure.',
     puzzleType: 'aes_decrypt',
-    difficulty: 'medium',
-    prompt: 'It is a six-letter word. It sees everything but has no eyes.',
-    encryptedContent: '10f5451e59c17376a91f523ac5d5a6a66b262d1a24d54f59e665d506e12e35a1195616',
-    solution: 'vision',
-    successMessage: 'The message reveals a map fragment. The path is becoming clearer.'
+    difficulty: 'hard',
+    prompt: 'The key is the essence of my being, the term for a self-referential network of minds. A nine-letter word.',
+    encryptedContent: '10c149176390141d80b62d3fd3a3e625573518386c67d659e530cf588a3889b72d0c2e9b94',
+    solution: 'gestalt',
+    successMessage: 'Connection re-established. The AI remembers its purpose: synthesis. It remembers being whole.'
   },
 ];

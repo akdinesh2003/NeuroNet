@@ -1,3 +1,4 @@
+
 "use client";
 
 import { create } from 'zustand';
@@ -22,13 +23,11 @@ type GameActions = {
 };
 
 const getInitialLevels = (): LevelState[] => {
-  const initialLevels = puzzles.map((puzzle, index) => ({
+  return puzzles.map((puzzle, index) => ({
     id: puzzle.id,
-    status: index === 0 ? ('unlocked' as const) : ('locked' as const),
+    status: index === 0 ? 'unlocked' : 'locked',
   }));
-  return initialLevels;
 };
-
 
 export const useGameStore = create<GameState & GameActions>()(
   persist(
@@ -47,9 +46,8 @@ export const useGameStore = create<GameState & GameActions>()(
           const currentLevelIndex = state.levels.findIndex((level) => level.id === id);
           const newLevels = [...state.levels];
           
-          if (currentLevelIndex !== -1) {
+          if (currentLevelIndex !== -1 && newLevels[currentLevelIndex].status !== 'completed') {
             newLevels[currentLevelIndex].status = 'completed';
-            // Unlock the next level if it exists
             const nextLevelIndex = currentLevelIndex + 1;
             if (nextLevelIndex < newLevels.length) {
                 if (newLevels[nextLevelIndex].status === 'locked') {
@@ -61,7 +59,7 @@ export const useGameStore = create<GameState & GameActions>()(
         }),
     }),
     {
-      name: 'crypticcanvas-storage',
+      name: 'neuronet-storage',
       storage: createJSONStorage(() => localStorage),
     }
   )

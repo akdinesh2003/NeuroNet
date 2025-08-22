@@ -1,7 +1,14 @@
-import { GameHeader } from "@/components/game/GameHeader";
-import { PuzzleDisplay } from "@/components/game/PuzzleDisplay";
+
+"use client";
+
+import { PuzzleDisplay } from "@/components/neuronet/PuzzleDisplay";
 import { puzzles } from "@/lib/puzzles";
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
+import { useGameStore } from "@/store/game-store";
+import { useEffect } from "react";
+import { GameHeader } from "@/components/neuronet/GameHeader";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 
 type PuzzlePageProps = {
   params: {
@@ -9,21 +16,40 @@ type PuzzlePageProps = {
   };
 };
 
-export async function generateStaticParams() {
-    return puzzles.map((p) => ({ puzzleId: p.id }));
-}
-
 export default function PuzzlePage({ params }: PuzzlePageProps) {
+  const router = useRouter();
+  const { levels } = useGameStore();
   const puzzle = puzzles.find((p) => p.id === params.puzzleId);
+  const levelStatus = levels.find(l => l.id === params.puzzleId)?.status;
+
+  useEffect(() => {
+    if (levelStatus === 'locked') {
+      router.replace('/levels');
+    }
+  }, [levelStatus, router]);
 
   if (!puzzle) {
     notFound();
   }
 
+  if (levelStatus === 'locked') {
+    return (
+       <div className="flex flex-col min-h-screen">
+        <GameHeader />
+        <main className="flex-grow flex items-center justify-center p-4">
+            <p>Accessing memory node... Redirecting...</p>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-screen">
       <GameHeader />
-      <main className="flex-grow">
+      <main className="flex-grow container mx-auto p-4 md:p-8 relative">
+        <Button variant="ghost" onClick={() => router.push('/levels')} className="absolute top-4 left-4 md:top-8 md:left-8">
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Memory Map
+        </Button>
         <PuzzleDisplay puzzle={puzzle} />
       </main>
     </div>
