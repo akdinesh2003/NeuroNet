@@ -27,10 +27,15 @@ export default function PuzzlePage() {
     if (hasMounted && (!levelState || levelState.status === 'locked')) {
       router.replace('/levels');
     }
-  }, [hasMounted, levelState, router]);
+  }, [hasMounted, levelState, router, puzzleId]);
+
+  if (!puzzle) {
+    // If puzzle ID is invalid from the start
+    notFound();
+  }
 
   // Show a loading state until the component has mounted and we have valid state.
-  if (!hasMounted || !puzzle || !levelState || levelState.status === 'locked') {
+  if (!hasMounted || !levelState || levelState.status === 'locked') {
     return (
        <div className="flex flex-col min-h-screen">
         <GameHeader />
