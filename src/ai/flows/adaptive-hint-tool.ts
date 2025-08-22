@@ -24,7 +24,25 @@ const AdaptiveHintOutputSchema = z.object({
 export type AdaptiveHintOutput = z.infer<typeof AdaptiveHintOutputSchema>;
 
 export async function getAdaptiveHint(input: AdaptiveHintInput): Promise<AdaptiveHintOutput> {
-  return adaptiveHintFlow(input);
+  const MAX_RETRIES = 3;
+  for (let i = 0; i < MAX_RETRIES; i++) {
+    try {
+      console.log(`Attempt ${i + 1} to get an adaptive hint.`);
+      const result = await adaptiveHintFlow(input);
+      // If the call is successful, return the result immediately.
+      return result;
+    } catch (error) {
+      console.error(`Attempt ${i + 1} failed:`, error);
+      // If this was the last attempt, re-throw the error to be caught by the client.
+      if (i === MAX_RETRIES - 1) {
+        throw new Error('Failed to generate a hint after multiple attempts.');
+      }
+      // Optional: wait a bit before retrying
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+  // This part should be unreachable, but it satisfies TypeScript's need for a return path.
+  throw new Error('Exited hint generation loop unexpectedly.');
 }
 
 const adaptiveHintPrompt = ai.definePrompt({
